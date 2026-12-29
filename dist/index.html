@@ -15,7 +15,13 @@ button:active{transform:translateY(3px)}
 </style>
 <main><canvas aria-label="Лети к цели и ускользни от Диеза"></canvas>
 <nav><button id="sound" aria-label="Звук">🔊</button><button id="reset" hidden aria-label="Заново">↻</button><button id="pause" hidden aria-label="Пауза">Ⅱ</button></nav>
-<button id="go">Лететь!</button><small>v1.3.0</small></main>
+<button id="go">Лететь!</button><small>v1.4.0</small></main>
+
+<link rel="stylesheet" href="jam.css">
+<link rel="stylesheet" href="game-ui.css">
+<script src="jam.js"></script>
+<script src="game-ui.js"></script>
+<script src="messages.js"></script>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),go=$('#go'),pause=$('#pause'),reset=$('#reset'),sound=$('#sound'),pi=Math.PI,ink='#211938',gold='#ffda47',white='#fffcf0'
 let W,H,X,Y,x,y,u,v,t=0,last=0,mode='intro',night=1,hp=3,bites=0,fill=0,alarm=0,hit=0,ax=0,ay=0,r,tx,ty,muted=false,audio,keys={},trail=[]
@@ -81,6 +87,7 @@ function tone(a,b,d,vol=.05,type='sine'){
 }
 function unlock(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function menu(m){
+ if(mode!==m) Jam.say(GameUI.text(({stop:'Пауза',play:'Коснись жёлтой цели',next:'Соня проснулся!',win:'Все три ночи пройдены!',lose:'Повторим эту ночь?'})[m]))
  mode=m;keys={};go.hidden=m==='play';pause.hidden=m!=='play';reset.hidden=m==='intro'
  go.textContent=({intro:'Лететь!',stop:'Продолжить',next:'Ночь '+(night+1),lose:'Попробовать ещё',win:'Ещё раз!'})[m]||''
 }
@@ -169,9 +176,10 @@ function path(d,f,s=0,col=ink){
  if(s){g.lineWidth=s;g.strokeStyle=col;g.stroke(p)}
 }
 function label(str,x,y,n,f=white,s=0){
+ str=GameUI.text(str)
  g.font='1000 '+n+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle'
- if(s){g.lineWidth=s;g.strokeStyle=ink;g.strokeText(str,x,y)}
- g.fillStyle=f;g.fillText(str,x,y)
+ if(s){g.lineWidth=s;g.strokeStyle=ink;g.strokeText(str,x,y,W-22)}
+ g.fillStyle=f;g.fillText(str,x,y,W-22)
 }
 function at(x,y,a=0,z=1){g.save();g.translate(x,y);g.rotate(a);g.scale(z,z)}
 function grad(y,h,a,b){let q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q}
